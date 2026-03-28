@@ -5,6 +5,11 @@ public class Minibus extends Vehicle implements Rentable {
         super(make, model, year);
         this.isAccessible = isAccessible;
     }
+    
+    //get accessibility
+    public boolean isAccessible() {
+        return isAccessible;
+    }
 
     @Override
     public String getInfo() {

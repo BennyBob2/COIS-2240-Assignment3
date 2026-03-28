@@ -7,6 +7,16 @@ public final class SportCar extends Car {
         this.horsepower = horsepower;
         this.hasTurbo = hasTurbo;
     }
+    
+    //get horsepower 
+    public int getHorsepower() {
+        return horsepower;
+    }
+
+    //get turbo
+    public boolean hasTurbo() {
+        return hasTurbo;
+    }
 
     @Override
     public String getInfo() {
