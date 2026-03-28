@@ -25,9 +25,17 @@ public abstract class Vehicle {
         if (input == null || input.isEmpty()) return null;
         return input.substring(0, 1).toUpperCase() + input.substring(1).toLowerCase();
     }
+    
+    //method for JUnit Testing
+    private boolean isValidPlate(String plate) {
+        if (plate == null || plate.isEmpty()) return false;
+        return plate.matches("[A-Za-z]{3}[0-9]{3}");
+    }
 
     public void setLicensePlate(String plate) {
-        this.licensePlate = plate == null ? null : plate.toUpperCase();
+        if (!isValidPlate(plate))
+            throw new IllegalArgumentException("Invalid license plate: " + plate + ". Must be 3 letters followed by 3 digits.");
+        this.licensePlate = plate.toUpperCase();
     }
 
     public void setStatus(VehicleStatus status) {
