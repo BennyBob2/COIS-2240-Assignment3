@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.BufferedReader;
+import java.io.FileReader;
 
 public class RentalSystem {
     private List<Vehicle> vehicles = new ArrayList<>();
@@ -12,8 +14,10 @@ public class RentalSystem {
 
     //Singleton Update
     private static RentalSystem instance;
-    private RentalSystem() {} // private constructor
-
+    private RentalSystem() { //private constructor
+        loadData(); //call loadData to restore data every time instance is created
+    }
+    
     public static RentalSystem getInstance() {
         if (instance == null) {
             instance = new RentalSystem();
@@ -54,6 +58,105 @@ public class RentalSystem {
             updateVehiclesFile();
         } else {
             System.out.println("Vehicle is not rented.");
+        }
+    }
+    
+    //method to call on all loading methods
+    private void loadData() {
+        loadVehicles();
+        loadCustomers();
+        loadRentalRecords();
+    }
+
+    //method to load vehicles from a txt file into the vehicles list
+    private void loadVehicles() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("vehicles.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                if (parts.length < 6) continue;
+
+                String type        = parts[0];
+                String plate       = parts[1];
+                String make        = parts[2];
+                String model       = parts[3];
+                int year           = Integer.parseInt(parts[4]);
+                String statusStr   = parts[5];
+
+                Vehicle vehicle = null;
+
+                switch (type) {
+                    case "Car" -> {
+                        int seats = Integer.parseInt(parts[6]);
+                        vehicle = new Car(make, model, year, seats);
+                    }
+                    case "SportCar" -> {
+                        int seats      = Integer.parseInt(parts[6]);
+                        int horsepower = Integer.parseInt(parts[7]);
+                        boolean turbo  = Boolean.parseBoolean(parts[8]);
+                        vehicle = new SportCar(make, model, year, seats, horsepower, turbo);
+                    }
+                    case "Minibus" -> {
+                        boolean accessible = Boolean.parseBoolean(parts[6]);
+                        vehicle = new Minibus(make, model, year, accessible);
+                    }
+                    case "PickupTruck" -> {
+                        double cargoSize  = Double.parseDouble(parts[6]);
+                        boolean hasTrailer = Boolean.parseBoolean(parts[7]);
+                        vehicle = new PickupTruck(make, model, year, cargoSize, hasTrailer);
+                    }
+                }
+
+                if (vehicle != null) {
+                    vehicle.setLicensePlate(plate);
+                    vehicle.setStatus(Vehicle.VehicleStatus.valueOf(statusStr));
+                    vehicles.add(vehicle);
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("No existing vehicles data found.");
+        }
+    }
+
+    //method to load customers from a txt file into the customers list
+    private void loadCustomers() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("customers.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",", 2); // limit 2 to allow commas in names
+                if (parts.length < 2) continue;
+                int id = Integer.parseInt(parts[0]);
+                String name = parts[1];
+                customers.add(new Customer(id, name));
+            }
+        } catch (IOException e) {
+            System.out.println("No existing customers data found.");
+        }
+    }
+
+    //method to load rental records from a txt file into the rentalHistory object
+    private void loadRentalRecords() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("rental_records.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                if (parts.length < 5) continue;
+
+                String recordType  = parts[0];
+                String plate       = parts[1];
+                int customerId     = Integer.parseInt(parts[2]);
+                LocalDate date     = LocalDate.parse(parts[3]);
+                double amount      = Double.parseDouble(parts[4]);
+
+                Vehicle vehicle = findVehicleByPlate(plate);
+                Customer customer = findCustomerById(customerId);
+
+                if (vehicle != null && customer != null) {
+                    rentalHistory.addRecord(new RentalRecord(vehicle, customer, date, amount, recordType));
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("No existing rental records data found.");
         }
     }
 
