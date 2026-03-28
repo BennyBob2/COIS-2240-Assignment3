@@ -17,67 +17,75 @@ public class VehicleRentalApp {
             int choice = scanner.nextInt();
             scanner.nextLine();
 
+            
+            //updated case 1 and 2 to perform the checks updated in RentalSystem Class
             switch (choice) {
-                case 1:
-                    System.out.println("  1: Car\n" + 
-                                       "  2: Minibus\n" + 
-                                       "  3: Pickup Truck");
-                    int type = scanner.nextInt();
-                    scanner.nextLine();
+            case 1:
+                System.out.println("  1: Car\n" +
+                                   "  2: Minibus\n" +
+                                   "  3: Pickup Truck");
+                int type = scanner.nextInt();
+                scanner.nextLine();
 
-                    System.out.print("Enter license plate: ");
-                    String plate = scanner.nextLine().toUpperCase();
-                    System.out.print("Enter make: ");
-                    String make = scanner.nextLine();
-                    System.out.print("Enter model: ");
-                    String model = scanner.nextLine();
-                    System.out.print("Enter year: ");
-                    int year = scanner.nextInt();
-                    scanner.nextLine();
+                System.out.print("Enter license plate: ");
+                String plate = scanner.nextLine().toUpperCase();
+                System.out.print("Enter make: ");
+                String make = scanner.nextLine();
+                System.out.print("Enter model: ");
+                String model = scanner.nextLine();
+                System.out.print("Enter year: ");
+                int year = scanner.nextInt();
+                scanner.nextLine();
 
-                    Vehicle vehicle;
-                    if (type == 1) {
-                        System.out.print("Enter number of seats: ");
-                        int seats = scanner.nextInt();
-                        vehicle = new Car(make, model, year, seats);
+                Vehicle vehicle;
+                if (type == 1) {
+                    System.out.print("Enter number of seats: ");
+                    int seats = scanner.nextInt();
+                    vehicle = new Car(make, model, year, seats);
+                    vehicle.setLicensePlate(plate);
+                    if (!rentalSystem.addVehicle(vehicle))
+                        System.out.println("Car was not added.");
+                    else
                         System.out.println("Car added successfully.");
-                    } else if (type == 2) {
-                        System.out.print("Is accessible? (true/false): ");
-                        boolean isAccessible = scanner.nextBoolean();
-                        vehicle = new Minibus(make, model, year, isAccessible);
+                } else if (type == 2) {
+                    System.out.print("Is accessible? (true/false): ");
+                    boolean isAccessible = scanner.nextBoolean();
+                    vehicle = new Minibus(make, model, year, isAccessible);
+                    vehicle.setLicensePlate(plate);
+                    if (!rentalSystem.addVehicle(vehicle))
+                        System.out.println("Minibus was not added.");
+                    else
                         System.out.println("Minibus added successfully.");
-		            } else if (type == 3) {
-		                System.out.print("Enter the cargo size: ");
-		                double cargoSize = scanner.nextDouble();
-		                scanner.nextLine();
-		                System.out.print("Has trailer? (true/false): ");
-		                boolean hasTrailer = scanner.nextBoolean();
-		                vehicle = new PickupTruck(make, model, year, cargoSize, hasTrailer);
-		                System.out.println("Pickup Truck added successfully.");
-		            } else {
-		            	vehicle = null;
-		            }
-                    
-                    if (vehicle != null){
-	                    vehicle.setLicensePlate(plate);
-	                    rentalSystem.addVehicle(vehicle);
-                    }
-                    else {
-	                    System.out.println("Vehicle not added successfully.");
-                    }
-                    break;
+                } else if (type == 3) {
+                    System.out.print("Enter the cargo size: ");
+                    double cargoSize = scanner.nextDouble();
+                    scanner.nextLine();
+                    System.out.print("Has trailer? (true/false): ");
+                    boolean hasTrailer = scanner.nextBoolean();
+                    vehicle = new PickupTruck(make, model, year, cargoSize, hasTrailer);
+                    vehicle.setLicensePlate(plate);
+                    if (!rentalSystem.addVehicle(vehicle))
+                        System.out.println("Pickup Truck was not added.");
+                    else
+                        System.out.println("Pickup Truck added successfully.");
+                } else {
+                    System.out.println("Invalid vehicle type.");
+                }
+                break;
 
-                case 2:
-                    System.out.print("Enter customer ID: ");
-                    int cid = scanner.nextInt();
-                    scanner.nextLine(); // Consume the leftover newline
-                    System.out.print("Enter name: ");
-                    String cname = scanner.nextLine();
+            case 2:
+                System.out.print("Enter customer ID: ");
+                int cid = scanner.nextInt();
+                scanner.nextLine();
+                System.out.print("Enter name: ");
+                String cname = scanner.nextLine();
 
-                    rentalSystem.addCustomer(new Customer(cid, cname));
+                if (!rentalSystem.addCustomer(new Customer(cid, cname)))
+                    System.out.println("Customer was not added.");
+                else
                     System.out.println("Customer added successfully.");
-                    break;
-                    
+                break;
+
                 case 3:
                 	rentalSystem.displayVehicles(Vehicle.VehicleStatus.Available);
 
