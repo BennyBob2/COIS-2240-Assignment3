@@ -1,6 +1,8 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Modifier;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class VehicleRentalTest {
@@ -73,5 +75,24 @@ public class VehicleRentalTest {
         // Try returning the same vehicle again and assert failure
         boolean returnAgainResult = rentalSystem.returnVehicle(car, customer, LocalDate.now(), 0.0);
         assertFalse(returnAgainResult, "Second return attempt on same vehicle should fail");
+    }
+
+    @Test
+    public void testSingletonRentalSystem() throws Exception {
+        // Retrieve the private constructor using reflection
+        Constructor<RentalSystem> constructor = RentalSystem.class.getDeclaredConstructor();
+
+        // Assert that the constructor is private
+        assertEquals(Modifier.PRIVATE, constructor.getModifiers(),
+            "RentalSystem constructor should be private to enforce Singleton");
+
+        // Assert that getInstance() returns a non-null instance
+        RentalSystem instance = RentalSystem.getInstance();
+        assertNotNull(instance, "RentalSystem.getInstance() should return a non-null instance");
+
+        // Assert that two calls to getInstance() return the same instance
+        RentalSystem instance2 = RentalSystem.getInstance();
+        assertSame(instance, instance2,
+            "RentalSystem.getInstance() should always return the same instance");
     }
 }
